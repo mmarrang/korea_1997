@@ -569,6 +569,16 @@
       text-align: center;
     }
 
+    .erosion-log-box {
+      margin-top: 8px;
+      padding: 6px;
+      font-size: 11px;
+      max-height: 92px;
+      overflow-y: auto;
+      line-height: 1.45;
+      color: #334155;
+    }
+
     /* 오른쪽 아래 고정 BGM 켜기/끄기 버튼 */
     #bgm-btn {
       position: fixed;
@@ -595,8 +605,10 @@
   </style>
 </head>
 <body>
-  <!-- 오른쪽 아래 고정 BGM 버튼 & 오디오 (GitHub의 ost.mp3 연결) -->
+  <!-- 오른쪽 아래 고정 BGM 버튼 & 오디오 (경로 앞에 / 붙이지 말고 파일명만 적기) -->
   <button id="bgm-btn" type="button">🎵 BGM 켜기</button>
+  <audio id="bgm" src="ost.mp3" loop preload="auto"></audio>
+
   <!-- 초기 접속 팝업: [접속] 클릭 시 브라우저 오디오 차단 해제 + OST 재생 + 자동 시퀀스 시작 -->
   <div id="entryOverlay" class="entry-overlay">
     <div class="win-raised entry-dialog">
@@ -620,9 +632,6 @@
   <svg id="simCursor" class="sim-cursor" viewBox="0 0 18 22" xmlns="http://www.w3.org/2000/svg">
     <polygon points="1,1 1,17 5.5,13 9,20 12,18.5 8.5,12 14,12" fill="#ffffff" stroke="#000000" stroke-width="1.5" />
   </svg>
-
-  <!-- 《방과 후에 만나!》 공식 OST 오디오 -->
-  <audio id="bgOst" src="ost.mp3" loop preload="auto"></audio>
 
   <!-- 1단계: 윈도우 95/98 바탕화면 -->
   <section id="desktopScreen" class="screen-view active">
@@ -1056,10 +1065,11 @@
 
   <script>
     (function () {
-      /* OST 재생 제어 */
-      const ostAudio = document.getElementById("bgOst");
+      /* OST / BGM 재생 제어 */
+      const ostAudio = document.getElementById("bgm");
       const bgmBtn = document.getElementById("bgm-btn");
       let ostError = false;
+
       if (ostAudio) {
         ostAudio.volume = 0.4;
         ostAudio.addEventListener("error", function () {
@@ -1112,35 +1122,6 @@
       if (bgmBtn) {
         bgmBtn.addEventListener("click", window.toggleOst);
       }
-
-      function updateOstButtons(isPlaying) {
-        if (ostError) return;
-        document.querySelectorAll(".ost-toggle-btn").forEach((btn) => {
-          btn.textContent = isPlaying ? "■ OST 정지" : "♪ OST 재생";
-        });
-      }
-
-      function tryPlayOst() {
-        if (!ostAudio || ostError) return;
-        const p = ostAudio.play();
-        if (p !== undefined) {
-          p.then(() => updateOstButtons(true)).catch(() => updateOstButtons(false));
-        }
-      }
-
-      window.toggleOst = function () {
-        if (!ostAudio) return;
-        if (ostError) {
-          ostAudio.load();
-          ostError = false;
-        }
-        if (ostAudio.paused) {
-          tryPlayOst();
-        } else {
-          ostAudio.pause();
-          updateOstButtons(false);
-        }
-      };
 
       /* 자동 접속 시퀀스 */
       let autoClickStarted = false;
