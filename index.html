@@ -1,0 +1,1397 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>한국고등학교 공식 홈페이지 (1987) — 《방과 후에 만나!》</title>
+  <style>
+    /* =====================================================================
+       1987년 윈도우 95/98 & 초기 웹 감성 스타일시트
+       - 외부 폰트/이미지 실패 시에도 100% 정상 렌더링되는 자립형 CSS
+       ===================================================================== */
+    * {
+      box-sizing: border-box;
+    }
+
+    :root {
+      --win-teal: #008080;
+      --win-bg: #c0c0c0;
+      --win-light: #ffffff;
+      --win-dark: #808080;
+      --win-black: #0a0a0a;
+      --win-navy: #000080;
+      --win-navy-2: #1084d0;
+      --school-blue: #1d4ed8;
+      --school-navy: #0f172a;
+      --danger-red: #b91c1c;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100vh;
+      background-color: var(--win-teal);
+      font-family: 'Gulim', 'Dotum', 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif;
+      color: #111827;
+      overflow-x: hidden;
+    }
+
+    /* 17:30 방과 후(미스터리/침식) 모드 전환 시 전체 톤 반전 */
+    body.after-school {
+      background-color: #090d16;
+      color: #e2e8f0;
+    }
+
+    /* 윈도우 95 베벨 테두리 유틸리티 */
+    .win-raised {
+      background: var(--win-bg);
+      border-top: 2px solid var(--win-light);
+      border-left: 2px solid var(--win-light);
+      border-right: 2px solid var(--win-dark);
+      border-bottom: 2px solid var(--win-dark);
+      box-shadow: 1px 1px 0 var(--win-black);
+    }
+
+    .win-sunken {
+      background: #ffffff;
+      border-top: 2px solid var(--win-dark);
+      border-left: 2px solid var(--win-dark);
+      border-right: 2px solid var(--win-light);
+      border-bottom: 2px solid var(--win-light);
+    }
+
+    .win-btn {
+      background: var(--win-bg);
+      color: #000000;
+      border-top: 2px solid var(--win-light);
+      border-left: 2px solid var(--win-light);
+      border-right: 2px solid var(--win-dark);
+      border-bottom: 2px solid var(--win-dark);
+      padding: 5px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      text-decoration: none;
+    }
+
+    .win-btn:active {
+      border-top: 2px solid var(--win-dark);
+      border-left: 2px solid var(--win-dark);
+      border-right: 2px solid var(--win-light);
+      border-bottom: 2px solid var(--win-light);
+      transform: translateY(1px);
+    }
+
+    .win-btn-primary {
+      background: #dbeafe;
+      color: #1e3a8a;
+    }
+
+    .win-btn-danger {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    /* 윈도우 타이틀바 */
+    .win-titlebar {
+      background: linear-gradient(90deg, var(--win-navy), var(--win-navy-2));
+      color: #ffffff;
+      padding: 4px 7px;
+      font-size: 12px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      user-select: none;
+    }
+
+    body.after-school .win-titlebar {
+      background: linear-gradient(90deg, #450a0a, #991b1b);
+    }
+
+    .win-title-left {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .win-controls {
+      display: flex;
+      gap: 3px;
+      flex-shrink: 0;
+    }
+
+    .win-ctrl-box {
+      width: 16px;
+      height: 16px;
+      background: var(--win-bg);
+      color: #000000;
+      border-top: 1px solid var(--win-light);
+      border-left: 1px solid var(--win-light);
+      border-right: 1px solid var(--win-dark);
+      border-bottom: 1px solid var(--win-dark);
+      font-size: 10px;
+      font-weight: 900;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    /* =====================================================================
+       화면 단계 관리 (.screen-view)
+       1단계: desktopScreen (윈도우 95/98 바탕화면)
+       2단계: authScreen (학생/교직원 인증 창)
+       3단계: portalScreen (한국고등학교 공식 홈페이지 메인홈)
+       ===================================================================== */
+    .screen-view {
+      display: none;
+      width: 100%;
+      min-height: 100vh;
+    }
+
+    .screen-view.active {
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ---------------------------------------------------------------------
+       1단계: 윈도우 95/98 바탕화면
+       --------------------------------------------------------------------- */
+    .desktop-area {
+      flex: 1;
+      padding: 18px 16px 64px;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .desktop-icons {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+      gap: 14px;
+      max-width: 680px;
+    }
+
+    .desk-icon {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 6px;
+      padding: 8px 6px;
+      border-radius: 4px;
+      cursor: pointer;
+      color: #ffffff;
+      text-shadow: 1px 1px 2px #000000;
+      font-size: 11.5px;
+      line-height: 1.3;
+      border: 1px dotted transparent;
+    }
+
+    .desk-icon:hover,
+    .desk-icon.selected {
+      background: rgba(0, 0, 128, 0.45);
+      border: 1px dotted #ffffff;
+    }
+
+    .desk-icon-badge {
+      width: 44px;
+      height: 44px;
+      background: transparent;
+      border: none;
+      box-shadow: none;
+      border-radius: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .desk-icon-badge img {
+      width: 38px;
+      height: 38px;
+      image-rendering: pixelated;
+      display: block;
+    }
+
+    .desk-icon-badge.official {
+      width: 52px;
+      height: 52px;
+      background: transparent;
+      border: none;
+      box-shadow: none;
+      filter: drop-shadow(1px 2px 1px rgba(0, 0, 0, 0.55));
+    }
+
+    .desktop-notice-box {
+      display: none;
+    }
+
+    /* 윈도우 95 하단 작업표시줄 */
+    .taskbar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 36px;
+      padding: 3px 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      z-index: 500;
+    }
+
+    .taskbar-left {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+      overflow: hidden;
+    }
+
+    .taskbar-tab {
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 4px 10px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .taskbar-clock {
+      padding: 4px 10px;
+      font-size: 11.5px;
+      font-weight: 700;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    /* ---------------------------------------------------------------------
+       2단계: 학생/교직원 인증 창
+       --------------------------------------------------------------------- */
+    .auth-wrapper {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px 14px 52px;
+    }
+
+    .auth-window {
+      width: 100%;
+      max-width: 500px;
+    }
+
+    .auth-body {
+      padding: 16px;
+      font-size: 12.5px;
+      line-height: 1.6;
+    }
+
+    .preset-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 7px;
+      margin: 10px 0 14px;
+    }
+
+    .preset-chip {
+      text-align: left;
+      padding: 7px 9px;
+      font-size: 11.5px;
+      line-height: 1.35;
+      cursor: pointer;
+    }
+
+    .form-row {
+      margin-bottom: 10px;
+    }
+
+    .form-row label {
+      display: block;
+      font-weight: 700;
+      margin-bottom: 4px;
+      font-size: 12px;
+    }
+
+    .form-row input,
+    .form-row select {
+      width: 100%;
+      padding: 6px 8px;
+      font-size: 12.5px;
+      font-family: inherit;
+    }
+
+    .auth-error {
+      margin-top: 8px;
+      padding: 7px 10px;
+      background: #fee2e2;
+      border: 1px solid #ef4444;
+      color: #991b1b;
+      font-size: 12px;
+      font-weight: 700;
+      display: none;
+    }
+
+    /* ---------------------------------------------------------------------
+       3단계: 한국고등학교 공식 홈페이지 메인홈 (1998년 스타일)
+       --------------------------------------------------------------------- */
+    .portal-container {
+      width: 100%;
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 12px 12px 54px;
+    }
+
+    /* 메인홈 윈도우 95/98 브라우저 창 프레임 */
+    .portal-window {
+      width: 100%;
+    }
+
+    .portal-window.maximized {
+      position: fixed;
+      inset: 0 0 36px 0;
+      z-index: 400;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .portal-window.maximized .portal-window-body {
+      flex: 1;
+      overflow-y: auto;
+    }
+
+    .portal-window-body {
+      padding: 10px;
+      background: var(--win-bg);
+    }
+
+    .school-banner {
+      background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 65%, #3b82f6 100%);
+      color: #ffffff;
+      border: 3px solid #ffffff;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+      padding: 14px 16px;
+      margin-bottom: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    body.after-school .school-banner {
+      background: linear-gradient(135deg, #1f090d 0%, #4c0519 65%, #090d16 100%);
+      border-color: #9f1239;
+    }
+
+    .school-title-main {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 900;
+      letter-spacing: -0.3px;
+    }
+
+    .school-title-sub {
+      margin: 3px 0 0;
+      font-size: 12px;
+      opacity: 0.92;
+    }
+
+    .marquee-bar {
+      padding: 6px 10px;
+      margin-bottom: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      overflow: hidden;
+    }
+
+    body.after-school .marquee-bar {
+      background: #1e1b4b;
+      color: #fda4af;
+      border-color: #be123c;
+    }
+
+    .nav-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-bottom: 10px;
+    }
+
+    .nav-tab-btn.active {
+      background: #1d4ed8;
+      color: #ffffff;
+    }
+
+    body.after-school .nav-tab-btn.active {
+      background: #9f1239;
+      color: #ffffff;
+    }
+
+    .portal-grid {
+      display: grid;
+      grid-template-columns: 250px 1fr;
+      gap: 12px;
+      align-items: start;
+    }
+
+    @media (max-width: 780px) {
+      .portal-grid {
+        grid-template-columns: 1fr;
+      }
+      .preset-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .side-panel,
+    .main-panel {
+      padding: 12px;
+    }
+
+    body.after-school .side-panel,
+    body.after-school .main-panel {
+      background: #111827;
+      color: #e2e8f0;
+      border-color: #475569;
+    }
+
+    .panel-heading {
+      font-size: 13.5px;
+      font-weight: 900;
+      padding-bottom: 6px;
+      margin-bottom: 10px;
+      border-bottom: 2px solid #94a3b8;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .info-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      margin-top: 6px;
+    }
+
+    .info-table th,
+    .info-table td {
+      border: 1px solid #94a3b8;
+      padding: 6px 8px;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    .info-table th {
+      background: #e2e8f0;
+      color: #0f172a;
+      font-weight: 700;
+    }
+
+    body.after-school .info-table th {
+      background: #1e293b;
+      color: #f8fafc;
+    }
+
+    .roster-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .roster-card {
+      border: 1px solid #94a3b8;
+      background: #f8fafc;
+      padding: 8px 10px;
+      font-size: 12px;
+      line-height: 1.45;
+      display: flex;
+      gap: 9px;
+      align-items: center;
+    }
+
+    body.after-school .roster-card {
+      background: #0f172a;
+      border-color: #334155;
+      color: #e2e8f0;
+    }
+
+    /* 재학생 및 교직원 명부 카드용 인물 사진 프레임 */
+    .roster-photo {
+      width: 52px;
+      height: 64px;
+      flex-shrink: 0;
+      border: 2px solid #64748b;
+      background: #e2e8f0;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .roster-photo img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: top center;
+      display: block;
+    }
+
+    .roster-meta {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .rule-item {
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      padding: 9px 11px;
+      margin-bottom: 8px;
+      font-size: 12.5px;
+      line-height: 1.55;
+    }
+
+    body.after-school .rule-item {
+      background: #18181b;
+      border-color: #7f1d1d;
+      color: #fecdd3;
+    }
+
+    .hidden-tab {
+      display: none;
+    }
+
+    /* 자동 접속 시뮬레이션 픽셀 커서 */
+    .sim-cursor {
+      position: fixed;
+      top: 40px;
+      left: 40px;
+      width: 22px;
+      height: 26px;
+      z-index: 9999;
+      display: none;
+      pointer-events: none;
+      transition: left 0.65s cubic-bezier(0.22, 1, 0.36, 1), top 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+      filter: drop-shadow(1px 2px 1px rgba(0, 0, 0, 0.6));
+    }
+  </style>
+</head>
+<body>
+  <!-- 자동 접속 시뮬레이션용 픽셀 커서 -->
+  <svg id="simCursor" class="sim-cursor" viewBox="0 0 18 22" xmlns="http://www.w3.org/2000/svg">
+    <polygon points="1,1 1,17 5.5,13 9,20 12,18.5 8.5,12 14,12" fill="#ffffff" stroke="#000000" stroke-width="1.5" />
+  </svg>
+
+  <!-- 《방과 후에 만나!》 공식 OST 오디오 (파일명을 실제 mp3 파일명으로 맞춰주세요) -->
+  <audio id="bgOst" src="ost.mp3" loop preload="auto"></audio>
+
+  <!-- =====================================================================
+       1단계: 1998년 윈도우 95/98 바탕화면
+       ===================================================================== -->
+  <section id="desktopScreen" class="screen-view active">
+    <div class="desktop-area">
+      <div>
+        <div class="desktop-icons" style="grid-template-columns: repeat(2, 92px); gap: 12px 18px; max-width: 240px;">
+          <!-- 1행: My Computer / 1024x600 -->
+          <div id="iconComputer" class="desk-icon selected" onclick="selectIcon('iconComputer')">
+            <div class="desk-icon-badge">
+              <img src="https://raw.githubusercontent.com/grassmunk/Chicago95/master/Icons/Chicago95/devices/48/computer.png" alt="My Computer" onerror="this.closest('.desk-icon').remove()" />
+            </div>
+            <span>My Computer</span>
+          </div>
+
+          <div id="iconRes1024" class="desk-icon" onclick="selectIcon('iconRes1024')">
+            <div class="desk-icon-badge">
+              <img src="https://raw.githubusercontent.com/grassmunk/Chicago95/master/Icons/Chicago95/places/48/folder.png" alt="1024x600" onerror="this.closest('.desk-icon').remove()" />
+            </div>
+            <span>1024x600</span>
+          </div>
+
+          <!-- 2행: Internet Explorer / Online Services -->
+          <div id="iconIE" class="desk-icon" onclick="selectIcon('iconIE')">
+            <div class="desk-icon-badge">
+              <img src="https://raw.githubusercontent.com/grassmunk/Chicago95/master/Icons/Chicago95/apps/48/msie.png" alt="Internet Explorer" onerror="this.closest('.desk-icon').remove()" />
+            </div>
+            <span>Internet<br />Explorer</span>
+          </div>
+
+          <div id="iconOnline" class="desk-icon" onclick="selectIcon('iconOnline')">
+            <div class="desk-icon-badge">
+              <img src="https://raw.githubusercontent.com/grassmunk/Chicago95/master/Icons/Chicago95/places/48/folder.png" alt="Online Services" onerror="this.closest('.desk-icon').remove()" />
+            </div>
+            <span>Online<br />Services</span>
+          </div>
+
+          <!-- 3행: Network Neighborhood / Uni -->
+          <div id="iconNetwork" class="desk-icon" onclick="selectIcon('iconNetwork')">
+            <div class="desk-icon-badge">
+              <img src="https://raw.githubusercontent.com/grassmunk/Chicago95/master/Icons/Chicago95/places/48/network-workgroup.png" alt="Network Neighborhood" onerror="this.closest('.desk-icon').remove()" />
+            </div>
+            <span>Network<br />Neighborhood</span>
+          </div>
+
+          <div id="iconUni" class="desk-icon" onclick="selectIcon('iconUni')">
+            <div class="desk-icon-badge">
+              <img src="https://raw.githubusercontent.com/grassmunk/Chicago95/master/Icons/Chicago95/places/48/folder.png" alt="Uni" onerror="this.closest('.desk-icon').remove()" />
+            </div>
+            <span>Uni</span>
+          </div>
+
+          <!-- 4행: Inbox / Outlook Express -->
+          <div id="iconInbox" class="desk-icon" onclick="selectIcon('iconInbox')">
+            <div class="desk-icon-badge">
+              <img src="https://raw.githubusercontent.com/grassmunk/Chicago95/master/Icons/Chicago95/apps/48/internet-mail.png" alt="Inbox" onerror="this.closest('.desk-icon').remove()" />
+            </div>
+            <span>Inbox</span>
+          </div>
+
+          <div id="iconOutlook" class="desk-icon" onclick="selectIcon('iconOutlook')">
+            <div class="desk-icon-badge">
+              <img src="https://raw.githubusercontent.com/grassmunk/Chicago95/master/Icons/Chicago95/apps/48/mail-message-new.png" alt="Outlook Express" onerror="this.closest('.desk-icon').remove()" />
+            </div>
+            <span>Outlook<br />Express</span>
+          </div>
+
+          <!-- 5행: Recycle Bin / Try The Micros... -->
+          <div id="iconTrash" class="desk-icon" onclick="selectIcon('iconTrash')">
+            <div class="desk-icon-badge">
+              <img src="https://raw.githubusercontent.com/grassmunk/Chicago95/master/Icons/Chicago95/places/48/user-trash.png" alt="Recycle Bin" onerror="this.closest('.desk-icon').remove()" />
+            </div>
+            <span>Recycle Bin</span>
+          </div>
+
+          <div id="iconMsn" class="desk-icon" onclick="selectIcon('iconMsn')">
+            <div class="desk-icon-badge">
+              <img src="https://raw.githubusercontent.com/grassmunk/Chicago95/master/Icons/Chicago95/apps/48/applications-internet.png" alt="Try The Micros..." onerror="this.closest('.desk-icon').remove()" />
+            </div>
+            <span>Try The<br />Micros...</span>
+          </div>
+
+          <!-- 6행: 0800x480 / 한국고등학교 공식홈페이지 (유지) -->
+          <div id="iconRes0800" class="desk-icon" onclick="selectIcon('iconRes0800')">
+            <div class="desk-icon-badge">
+              <img src="https://raw.githubusercontent.com/grassmunk/Chicago95/master/Icons/Chicago95/places/48/folder.png" alt="0800x480" onerror="this.closest('.desk-icon').remove()" />
+            </div>
+            <span>0800x480</span>
+          </div>
+
+          <div id="iconOfficialSite" class="desk-icon" onclick="selectIcon('iconOfficialSite')" ondblclick="openAuthScreen()">
+            <div class="desk-icon-badge official">
+              <!-- 실제 한국 고등학교 교표(방패형 + 월계관 + 펜촉 + '高' 모티브) 참고 16x16 도트 엠블럼 -->
+              <svg width="48" height="48" viewBox="0 0 16 16" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg">
+                <!-- 외곽 검정 픽셀 아웃라인 -->
+                <rect x="3" y="0" width="10" height="1" fill="#0f172a" />
+                <rect x="2" y="1" width="1" height="1" fill="#0f172a" />
+                <rect x="13" y="1" width="1" height="1" fill="#0f172a" />
+                <rect x="1" y="2" width="1" height="7" fill="#0f172a" />
+                <rect x="14" y="2" width="1" height="7" fill="#0f172a" />
+                <rect x="2" y="9" width="1" height="2" fill="#0f172a" />
+                <rect x="13" y="9" width="1" height="2" fill="#0f172a" />
+                <rect x="3" y="11" width="1" height="2" fill="#0f172a" />
+                <rect x="12" y="11" width="1" height="2" fill="#0f172a" />
+                <rect x="4" y="13" width="2" height="1" fill="#0f172a" />
+                <rect x="10" y="13" width="2" height="1" fill="#0f172a" />
+                <rect x="6" y="14" width="4" height="1" fill="#0f172a" />
+                <rect x="7" y="15" width="2" height="1" fill="#0f172a" />
+
+                <!-- 금빛 방패 테두리 & 월계관 포인트 -->
+                <rect x="3" y="1" width="10" height="1" fill="#facc15" />
+                <rect x="2" y="2" width="1" height="7" fill="#eab308" />
+                <rect x="13" y="2" width="1" height="7" fill="#eab308" />
+                <rect x="3" y="9" width="1" height="2" fill="#ca8a04" />
+                <rect x="12" y="9" width="1" height="2" fill="#ca8a04" />
+                <rect x="4" y="11" width="1" height="2" fill="#ca8a04" />
+                <rect x="11" y="11" width="1" height="2" fill="#ca8a04" />
+                <rect x="5" y="13" width="2" height="1" fill="#a16207" />
+                <rect x="9" y="13" width="2" height="1" fill="#a16207" />
+                <rect x="7" y="14" width="2" height="1" fill="#a16207" />
+
+                <!-- 방패 내부 네이비 블루 바탕 -->
+                <rect x="3" y="2" width="10" height="7" fill="#1e3a8a" />
+                <rect x="4" y="9" width="8" height="2" fill="#1e3a8a" />
+                <rect x="5" y="11" width="6" height="2" fill="#172554" />
+                <rect x="7" y="13" width="2" height="1" fill="#172554" />
+
+                <!-- 좌우 흰색/하늘색 무궁화·월계수 잎 도트 -->
+                <rect x="3" y="4" width="1" height="2" fill="#93c5fd" />
+                <rect x="3" y="7" width="1" height="2" fill="#bfdbfe" />
+                <rect x="12" y="4" width="1" height="2" fill="#93c5fd" />
+                <rect x="12" y="7" width="1" height="2" fill="#bfdbfe" />
+                <rect x="4" y="10" width="1" height="1" fill="#dbeafe" />
+                <rect x="11" y="10" width="1" height="1" fill="#dbeafe" />
+
+                <!-- 상단 펜촉 / 별 상징 (지·덕·체) -->
+                <rect x="7" y="2" width="2" height="1" fill="#fef08a" />
+                <rect x="6" y="3" width="4" height="1" fill="#facc15" />
+
+                <!-- 중앙 흰색 도트 '高' (고등학교) 모티브 -->
+                <rect x="5" y="5" width="6" height="1" fill="#ffffff" />
+                <rect x="6" y="6" width="1" height="1" fill="#ffffff" />
+                <rect x="9" y="6" width="1" height="1" fill="#ffffff" />
+                <rect x="6" y="7" width="4" height="1" fill="#ffffff" />
+                <rect x="5" y="8" width="6" height="1" fill="#e2e8f0" />
+                <rect x="5" y="9" width="1" height="2" fill="#e2e8f0" />
+                <rect x="10" y="9" width="1" height="2" fill="#e2e8f0" />
+                <rect x="7" y="9" width="2" height="2" fill="#60a5fa" />
+                <rect x="6" y="11" width="4" height="1" fill="#cbd5e1" />
+              </svg>
+            </div>
+            <span>한국고등학교<br />공식홈페이지</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 하단 작업표시줄 -->
+    <footer class="win-raised taskbar">
+      <div class="taskbar-left">
+        <button type="button" class="win-btn taskbar-tab" onclick="openAuthScreen()">
+          <strong>Start</strong>
+        </button>
+        <button type="button" class="win-btn taskbar-tab ost-toggle-btn" onclick="toggleOst()">
+          ♪ OST 재생
+        </button>
+      </div>
+      <div class="win-sunken taskbar-clock" id="clockDesktop">10:24 PM</div>
+    </footer>
+  </section>
+
+  <!-- =====================================================================
+       2단계: 학생 / 교직원 인증 화면
+       ===================================================================== -->
+  <section id="authScreen" class="screen-view">
+    <div class="auth-wrapper">
+      <div class="win-raised auth-window">
+        <div class="win-titlebar">
+          <span class="win-title-left">한국고등학교 인트라넷 · 학생/교직원 신원 인증</span>
+          <div class="win-controls">
+            <span class="win-ctrl-box" onclick="backToDesktop()" title="바탕화면으로">×</span>
+          </div>
+        </div>
+
+        <div class="auth-body">
+          <p id="authStatusMsg" style="margin: 0 0 12px;">
+            <strong>1987학년도 1학기</strong> 한국고등학교 교내 포털 신원 정보를 자동으로 확인하고 있습니다...
+          </p>
+
+          <form id="authForm" onsubmit="handleAuthSubmit(event)">
+            <div class="form-row">
+              <label for="authId">학번 또는 교번</label>
+              <input id="authId" type="text" class="win-sunken" value="" readonly />
+            </div>
+
+            <div class="form-row">
+              <label for="authName">성명</label>
+              <input id="authName" type="text" class="win-sunken" value="" readonly />
+            </div>
+
+            <div class="form-row">
+              <label for="authDept">소속 반 / 부서</label>
+              <input id="authDept" type="text" class="win-sunken" value="" readonly />
+            </div>
+
+            <div id="authError" class="auth-error"></div>
+
+            <div style="display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px;">
+              <button type="button" class="win-btn" onclick="backToDesktop()">바탕화면</button>
+              <button type="submit" class="win-btn win-btn-primary">즉시 입장</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <footer class="win-raised taskbar">
+      <div class="taskbar-left">
+        <button type="button" class="win-btn taskbar-tab" onclick="backToDesktop()">바탕화면</button>
+        <div class="win-sunken taskbar-tab">한국고등학교 인증 게이트</div>
+      </div>
+      <div class="win-sunken taskbar-clock" id="clockAuth">1987-05-14 15:20</div>
+    </footer>
+  </section>
+
+  <!-- =====================================================================
+       3단계: 한국고등학교 공식 홈페이지 메인홈 (1987년 5월 14일)
+       ===================================================================== -->
+  <section id="portalScreen" class="screen-view">
+    <div class="portal-container">
+      <div id="portalWindow" class="win-raised portal-window">
+        <!-- 진짜 윈도우 95/98 브라우저 상단 타이틀바 (최소화 / 최대화 / 닫기) -->
+        <div class="win-titlebar">
+          <span class="win-title-left">
+            <span>한국고등학교 공식 홈페이지 - Microsoft Internet Explorer</span>
+          </span>
+          <div class="win-controls">
+            <span class="win-ctrl-box" onclick="minimizePortalWindow()" title="최소화 (바탕화면으로)">_</span>
+            <span class="win-ctrl-box" id="portalMaxBtn" onclick="toggleMaximizePortalWindow()" title="최대화 / 이전 크기로">□</span>
+            <span class="win-ctrl-box" onclick="closePortalWindow()" title="닫기">×</span>
+          </div>
+        </div>
+
+        <div class="portal-window-body">
+          <!-- 학교 공식 헤더 배너 -->
+          <header class="school-banner">
+            <div>
+              <h1 class="school-title-main">한국고등학교 공식 홈페이지</h1>
+              <p class="school-title-sub">HANGUK HIGH SCHOOL · 1987학년도 1학기 교내 포털</p>
+            </div>
+            <div style="font-size: 11.5px; font-weight: 700; text-align: right; opacity: 0.92;">
+              <div>1987년 5월 14일 (목)</div>
+              <div>교내 인트라넷 정상 접속 중</div>
+            </div>
+          </header>
+
+      <!-- 상단 메뉴 탭 -->
+      <nav class="nav-tabs" aria-label="학교 홈페이지 메뉴">
+        <button type="button" class="win-btn nav-tab-btn active" data-tab="homeTab" onclick="switchTab('homeTab', this)">
+          메인홈 · 학사/급식
+        </button>
+        <button type="button" class="win-btn nav-tab-btn" data-tab="rosterTab" onclick="switchTab('rosterTab', this)">
+          학생 · 교직원 명부 (20인)
+        </button>
+        <button type="button" class="win-btn nav-tab-btn" data-tab="rulesTab" onclick="switchTab('rulesTab', this)">
+          7대 비공식 교칙 게시판
+        </button>
+        <button type="button" class="win-btn nav-tab-btn" data-tab="anonTab" onclick="switchTab('anonTab', this)">
+          익명 게시판
+        </button>
+        <button type="button" class="win-btn nav-tab-btn" data-tab="facilityTab" onclick="switchTab('facilityTab', this)">
+          교내 시설 · 구관 안내
+        </button>
+      </nav>
+
+      <!-- 좌측 사이드바 + 우측 본문 -->
+      <div class="portal-grid">
+        <!-- 좌측 패널: 접속자 신분증 -->
+        <aside class="win-raised side-panel">
+          <div class="panel-heading">
+            <span>접속자 신분 정보</span>
+            <span style="font-size: 11px; color: #1d4ed8;">1987</span>
+          </div>
+          <div id="userCardBox" style="font-size: 12px; line-height: 1.65;">
+            <div><strong>상태:</strong> <span id="dispStatus" style="color: #15803d; font-weight: 700;">정상 (0단계)</span></div>
+            <div><strong>성명:</strong> <span id="dispName">전학생</span></div>
+            <div><strong>학번/교번:</strong> <span id="dispId">87-10100</span></div>
+            <div><strong>구분/소속:</strong> <span id="dispDept">재학생 · 1학년 1반</span></div>
+          </div>
+        </aside>
+
+        <!-- 우측 메인 패널 -->
+        <main class="win-raised main-panel">
+          <!-- [탭 1] 메인홈: 1987년 5월 학사일정 & 급식표 & 1-1 소개 -->
+          <div id="homeTab">
+            <div class="panel-heading">
+              <span>1987년 5월 학사일정 및 오늘의 급식 (5월 14일 목요일)</span>
+              <span style="font-size: 11px;">본관 안내</span>
+            </div>
+
+            <p style="margin: 0 0 10px; font-size: 12.5px; line-height: 1.65;">
+              한국고등학교 홈페이지에 오신 것을 환영합니다. 오늘(<strong>1987년 5월 14일</strong>)은 1학기 중간고사 이후 학급 자치 활동 및 전입생 환영 일정이 진행됩니다. 방과 후 <strong>17:30</strong> 종례 이후에는 교내 안전 수칙을 반드시 준수해 주시기 바랍니다.
+            </p>
+
+            <table class="info-table">
+              <thead>
+                <tr>
+                  <th style="width: 110px;">구분</th>
+                  <th>1987년 5월 주요 일정 및 급식 안내</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>1987.05.14 (목)</strong></td>
+                  <td>15:20 전입생 교무실 인계 및 1학년 1반 배치 · 17:30 정규 종례 방송</td>
+                </tr>
+                <tr>
+                  <td><strong>중식 (급식실)</strong></td>
+                  <td>보리밥, 소고기무국, 고등어자반구이, 시금치나물, 배추김치, 우유</td>
+                </tr>
+                <tr>
+                  <td><strong>1987.05.18 (월)</strong></td>
+                  <td>도서관 장서 정리 및 1978~1986년 졸업앨범 열람 점검</td>
+                </tr>
+                <tr>
+                  <td><strong>교내 주의사항</strong></td>
+                  <td>본관 뒤편 노후 <strong>구관</strong>은 안전상 출입 통제 구역입니다.</td>
+                </tr>
+              </tbody>
+            </table>
+
+            <div class="panel-heading" style="margin-top: 16px;">
+              <span>1학년 1반 주요 동기 안내</span>
+              <span style="font-size: 11px;">CLASS 1-1</span>
+            </div>
+            <div class="roster-grid">
+              <div class="roster-card" style="display: block;">
+                <strong style="font-size: 11px;">강도윤</strong> <span style="font-size: 11px;">(남 · 17세 · 1-1)</span><br />
+                장난꾸러기, 사교적, 밝음. 분위기를 띄우는 데 능숙하다.
+              </div>
+              <div class="roster-card" style="display: block;">
+                <strong style="font-size: 11px;">윤서아</strong> <span style="font-size: 11px;">(여 · 17세 · 1-1)</span><br />
+                차분함, 다정함, 관찰력. 주변을 세심하게 살핀다.
+              </div>
+              <div class="roster-card" style="display: block;">
+                <strong style="font-size: 11px;">한시우</strong> <span style="font-size: 11px;">(남 · 17세 · 1-1)</span><br />
+                이성적, 무뚝뚝함, 현실주의. 감정보다 사실과 논리를 중시한다.
+              </div>
+            </div>
+          </div>
+
+          <!-- [탭 2] 학생 · 교직원 명부 (20인) -->
+          <div id="rosterTab" class="hidden-tab">
+            <div class="panel-heading">
+              <span>한국고등학교 재학생 및 교직원 명부 (총 20인)</span>
+              <span style="font-size: 11px;">1987 학적부</span>
+            </div>
+            <div id="rosterList" class="roster-grid"></div>
+          </div>
+
+          <!-- [탭 3] 7대 비공식 교칙 게시판 -->
+          <div id="rulesTab" class="hidden-tab">
+            <div class="panel-heading">
+              <span>한국고등학교 7대 비공식 교칙 익명 게시판</span>
+              <span style="font-size: 11px; color: #b91c1c;">주의 열람</span>
+            </div>
+            <div class="rule-item"><strong>제1조 [마지막 종례]</strong> 마지막 종례 방송이 시작되면 교실에 남되, 이름이 불려도 대답하지 말 것.</div>
+            <div class="rule-item"><strong>제2조 [네 번째 계단]</strong> 해가 진 뒤 계단에서 따라오는 발소리나 부르는 소리에 뒤돌아보지 말 것.</div>
+            <div class="rule-item"><strong>제3조 [빈자리]</strong> 교실에 원래 없던 책상에 앉거나 이름표를 가져가지 말 것.</div>
+            <div class="rule-item"><strong>제4조 [창가의 학생]</strong> 해가 진 뒤 창밖에 선 학생에게 손을 흔들거나 창문을 열지 말 것.</div>
+            <div class="rule-item"><strong>제5조 [방송실의 목소리]</strong> 정규 외 방송에서 내 이름이 들려도 대답하거나 방송실에 가지 말 것.</div>
+            <div class="rule-item"><strong>제6조 [구관의 교실]</strong> 불 켜진 구관 교실에 들어가지 말며, 들어갔다면 칠판 이름을 읽지 말 것.</div>
+            <div class="rule-item"><strong>제7조 [출석부의 이름]</strong> 출석부에 없는 이름을 읽거나, 지우거나, 소리 내어 부르지 말 것.</div>
+          </div>
+
+          <!-- [탭 4] 익명 게시판 -->
+          <div id="anonTab" class="hidden-tab">
+            <div class="panel-heading">
+              <span>한국고등학교 교내 익명 게시판</span>
+              <span style="font-size: 11px;">1987 FREE BOARD</span>
+            </div>
+
+            <form id="anonForm" onsubmit="addAnonPost(event)" style="margin-bottom: 12px; display: flex; flex-direction: column; gap: 6px;">
+              <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+                <input id="anonTitle" type="text" class="win-sunken" placeholder="제목 (예: 어제 방과 후 구관 불 켜져 있었음)" style="flex: 1; min-width: 180px; padding: 5px 8px; font-size: 12px; font-family: inherit;" required />
+                <button type="submit" class="win-btn win-btn-primary">익명 글 등록</button>
+              </div>
+              <textarea id="anonContent" class="win-sunken" rows="2" placeholder="내용을 입력하세요. 작성자는 모두 '익명'으로 표시됩니다." style="width: 100%; padding: 6px 8px; font-size: 12px; font-family: inherit; resize: vertical;" required></textarea>
+            </form>
+
+            <table class="info-table">
+              <thead>
+                <tr>
+                  <th style="width: 50px;">번호</th>
+                  <th>제목 / 내용</th>
+                  <th style="width: 72px;">작성자</th>
+                  <th style="width: 90px;">날짜</th>
+                </tr>
+              </thead>
+              <tbody id="anonBoardBody"></tbody>
+            </table>
+          </div>
+
+          <!-- [탭 5] 교내 시설 · 구관 안내 -->
+          <div id="facilityTab" class="hidden-tab">
+            <div class="panel-heading">
+              <span>한국고등학교 교내 시설 및 구관 안내</span>
+              <span style="font-size: 11px;">CAMPUS MAP</span>
+            </div>
+            <table class="info-table">
+              <thead>
+                <tr>
+                  <th style="width: 130px;">구역</th>
+                  <th>시설 및 특징</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>본관 (1~4층)</strong></td>
+                  <td>교실, 교무실, 교장실, 행정실, 보건실, 과학실, 음악실, 미술실, 컴퓨터실, 도서관, 학생회실, 동아리실, 방송실, 화장실, 계단, 옥상</td>
+                </tr>
+                <tr>
+                  <td><strong>부속 건물/야외</strong></td>
+                  <td>매점, 급식실, 체육관, 운동장, 강당</td>
+                </tr>
+                <tr>
+                  <td><strong>구관 (출입 통제)</strong></td>
+                  <td>본관 뒤편에 위치한 폐쇄·노후 교사동. 졸업앨범 및 출석부 기록과 관련된 괴담이 전해진다.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </main>
+      </div>
+        </div>
+      </div>
+    </div>
+
+    <footer class="win-raised taskbar">
+      <div class="taskbar-left">
+        <button type="button" class="win-btn taskbar-tab" onclick="backToDesktop()">바탕화면</button>
+        <div class="win-sunken taskbar-tab">한국고등학교 공식 홈페이지 (1987)</div>
+        <button type="button" class="win-btn taskbar-tab ost-toggle-btn" onclick="toggleOst()">
+          ♪ OST 재생
+        </button>
+      </div>
+      <div class="win-sunken taskbar-clock" id="clockPortal">1987-05-14 15:20</div>
+    </footer>
+  </section>
+
+  <script>
+    (function () {
+      /* ===================================================================
+         OST 자동 재생 및 작업표시줄 제어
+         - 브라우저 자동재생 정책을 고려해 접속 시 시도 후, 첫 클릭 시 자동 재생
+         =================================================================== */
+      const ostAudio = document.getElementById("bgOst");
+      if (ostAudio) ostAudio.volume = 0.45;
+
+      function updateOstButtons(isPlaying) {
+        document.querySelectorAll(".ost-toggle-btn").forEach((btn) => {
+          btn.textContent = isPlaying ? "■ OST 정지" : "♪ OST 재생";
+        });
+      }
+
+      function tryPlayOst() {
+        if (!ostAudio) return;
+        const p = ostAudio.play();
+        if (p !== undefined) {
+          p.then(() => updateOstButtons(true)).catch(() => updateOstButtons(false));
+        }
+      }
+
+      window.toggleOst = function () {
+        if (!ostAudio) return;
+        if (ostAudio.paused) {
+          tryPlayOst();
+        } else {
+          ostAudio.pause();
+          updateOstButtons(false);
+        }
+      };
+
+      // 접속 즉시 자동 재생 시도
+      window.addEventListener("load", tryPlayOst);
+
+      // 브라우저가 자동 재생을 차단한 경우 사용자의 첫 클릭 시 자연스럽게 재생
+      document.addEventListener(
+        "click",
+        function onFirstClick() {
+          if (ostAudio && ostAudio.paused) {
+            tryPlayOst();
+          }
+          document.removeEventListener("click", onFirstClick);
+        },
+        { once: true }
+      );
+
+      /* 한국고등학교 교내 익명 게시판 초기 데이터 */
+      const ANON_POSTS = [
+        { no: 3, title: "오늘 1-1에 전학생 왔다며?", content: "아까 복도에서 지나쳤는데 분위기 괜찮더라. 강도윤이 벌써 말 걸었겠지?", author: "익명", date: "1987.05.14" },
+        { no: 2, title: "어제 17:30 지나서 본관 3층 계단 올라간 사람 있음?", content: "내 뒤에서 발소리 따라오길래 뒤돌아볼 뻔했다... 진짜 네 번째 계단 조심해라.", author: "익명", date: "1987.05.13" },
+        { no: 1, title: "폐쇄된 구관 2층 창문에 불 켜진 거 본 사람", content: "장명수 아저씨가 절대 근처도 가지 말라고 하던데, 밤에 가끔 불 들어와 있음.", author: "익명", date: "1987.05.11" }
+      ];
+
+      function renderAnonBoard() {
+        const tbody = document.getElementById("anonBoardBody");
+        if (!tbody) return;
+        tbody.innerHTML = "";
+        ANON_POSTS.forEach((post) => {
+          const tr = document.createElement("tr");
+          tr.innerHTML = `
+            <td style="text-align: center;">${post.no}</td>
+            <td><strong>${post.title}</strong><div style="margin-top: 3px; color: #334155;">${post.content}</div></td>
+            <td>${post.author}</td>
+            <td>${post.date}</td>
+          `;
+          tbody.appendChild(tr);
+        });
+      }
+
+      window.addAnonPost = function (event) {
+        event.preventDefault();
+        const titleEl = document.getElementById("anonTitle");
+        const contentEl = document.getElementById("anonContent");
+        const title = (titleEl.value || "").trim();
+        const content = (contentEl.value || "").trim();
+        if (!title || !content) return;
+
+        const nextNo = ANON_POSTS.length ? ANON_POSTS[0].no + 1 : 1;
+        ANON_POSTS.unshift({
+          no: nextNo,
+          title: title,
+          content: content,
+          author: "익명",
+          date: "1987.05.14"
+        });
+        titleEl.value = "";
+        contentEl.value = "";
+        renderAnonBoard();
+      };
+
+      /* 한국고등학교 재학생 및 교직원 20인 데이터(사진 URL 및 폴백 엠블럼 SVG 포함) */
+      const ROSTER_MEMBERS = [
+        { name: "강도윤", meta: "남/17/1-1", desc: "장난꾸러기, 사교적, 밝음", photo: "https://i.ibb.co/8n8DgjNx/from-Pix-AI-2089746850842530143.png", accent: "#be123c" },
+        { name: "윤서아", meta: "여/17/1-1", desc: "차분함, 다정함, 관찰력", photo: "https://i.ibb.co/PsLysxbw/from-Pix-AI-2089750713109324906.png", accent: "#1d4ed8" },
+        { name: "한시우", meta: "남/17/1-1", desc: "이성적, 무뚝뚝함, 현실주의", photo: "https://i.ibb.co/tT4tp0Hp/from-Pix-AI-2089750083203262927.png", accent: "#0f172a" },
+        { name: "최나연", meta: "여/17/1-2", desc: "수다쟁이, 호기심, 겁 많음", photo: "https://i.ibb.co/mC7tJK2q/from-Pix-AI-2089751913354485339.png", accent: "#db2777" },
+        { name: "박태오", meta: "남/17/1-2", desc: "운동, 의리, 털털함", photo: "https://i.ibb.co/pjXmbpp5/from-Pix-AI-2089752507296042858.png", accent: "#2563eb" },
+        { name: "정하린", meta: "여/17/1-3", desc: "독립적, 솔직함, 자존심", photo: "https://i.ibb.co/mrgJVDHy/from-Pix-AI-2089956014180567121-1.png", accent: "#7c3aed" },
+        { name: "이준서", meta: "남/17/1-3", desc: "느긋함, 낙천적, 그림", photo: "https://i.ibb.co/bMBvgnXZ/from-Pix-AI-2089956875250206312.png", accent: "#059669" },
+        { name: "신위천", meta: "남/18/2-1", desc: "능글맞음, 여유, 눈치", photo: "https://i.ibb.co/XcxSkFy/from-Pix-AI-2089958295865944683.png", accent: "#1e40af" },
+        { name: "백소윤", meta: "여/18/2-1", desc: "반듯함, 책임감, 신중함", photo: "https://i.ibb.co/39LHDr2D/from-Pix-AI-2089959165283567215.png", accent: "#0284c7" },
+        { name: "오민재", meta: "남/18/2-2/방송부", desc: "장난기, 말솜씨, 기술", photo: "https://i.ibb.co/Z6t1zzNv/from-Pix-AI-2089959801288346406.png", accent: "#4f46e5" },
+        { name: "서유진", meta: "여/18/2-2/사진부장", desc: "냉정함, 독립적, 관찰력", photo: "https://i.ibb.co/kgpQfMtn/from-Pix-AI-2089960589646558513.png", accent: "#334155" },
+        { name: "김현우", meta: "남/18/2-3/학생회 부회장", desc: "친절함, 사교적, 중재", photo: "https://i.ibb.co/KcnS9j8j/from-Pix-AI-2089961428789335053.png", accent: "#0369a1" },
+        { name: "차건우", meta: "남/19/3-1/학생회장", desc: "책임감, 리더십, 카리스마", photo: "https://i.ibb.co/TB3F7CJ5/from-Pix-AI-2089962530198997169.png", accent: "#1e3a8a" },
+        { name: "한예린", meta: "여/19/3-1/도서부장", desc: "조용함, 지적, 신중함", photo: "https://i.ibb.co/S4HqM7rb/from-Pix-AI-2089963307908370539.png", accent: "#6d28d9" },
+        { name: "임재하", meta: "남/19/3-2/농구부 주장", desc: "호탕함, 시원시원함, 운동", photo: "https://i.ibb.co/DfBnm3wX/from-Pix-AI-2089963884838583231.png", accent: "#b45309" },
+        { name: "문채원", meta: "여/19/3-3/미술부장", desc: "부드러움, 엉뚱함, 감수성", photo: "https://i.ibb.co/4g4WHLBN/from-Pix-AI-2089964489468605835.png", accent: "#be185d" },
+        { name: "최정우", meta: "남/42/국어·1-1 담임", desc: "온화함, 유머, 배려", photo: "https://i.ibb.co/YT2b0DrR/from-Pix-AI-2089968481199758969.png", accent: "#1d4ed8" },
+        { name: "박수진", meta: "여/36/영어교사", desc: "활발함, 친절함, 세심함", photo: "https://i.ibb.co/TD8DBbWp/from-Pix-AI-2089970708661114402.png", accent: "#0f766e" },
+        { name: "장명수", meta: "남/61/시설관리", desc: "무뚝뚝함, 경험, 관찰", photo: "https://i.ibb.co/1GpNj40B/from-Pix-AI-2089971310066702020.png", accent: "#475569" },
+        { name: "이혜진", meta: "여/39/보건교사", desc: "차분함, 세심함, 신중함", photo: "https://i.ibb.co/B5wK8BHf/from-Pix-AI-2089973737772529570.png", accent: "#0e7490" }
+      ];
+
+      function buildFallbackPortrait(member) {
+        const initial = member.name.slice(0, 1);
+        const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="52" height="64" viewBox="0 0 52 64"><rect width="52" height="64" fill="#e2e8f0"/><circle cx="26" cy="21" r="10" fill="${member.accent}"/><path d="M9 58 C9 41, 43 41, 43 58 Z" fill="${member.accent}"/><text x="26" y="37" text-anchor="middle" font-size="9" font-weight="bold" fill="#ffffff">${initial}</text></svg>`;
+        return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
+      }
+
+      function renderRosterCards() {
+        const container = document.getElementById("rosterList");
+        if (!container) return;
+        container.innerHTML = "";
+
+        ROSTER_MEMBERS.forEach((m) => {
+          const card = document.createElement("div");
+          card.className = "roster-card";
+
+          const photoBox = document.createElement("div");
+          photoBox.className = "roster-photo";
+
+          const img = document.createElement("img");
+          img.alt = m.name + " 사진";
+          img.src = m.photo || buildFallbackPortrait(m);
+          img.onerror = function () {
+            this.onerror = null;
+            this.src = buildFallbackPortrait(m);
+          };
+          photoBox.appendChild(img);
+
+          const metaBox = document.createElement("div");
+          metaBox.className = "roster-meta";
+          metaBox.innerHTML = `<strong>${m.name}</strong> (${m.meta})<br />${m.desc}`;
+
+          card.appendChild(photoBox);
+          card.appendChild(metaBox);
+          container.appendChild(card);
+        });
+      }
+
+      renderRosterCards();
+      renderAnonBoard();
+
+      function showScreen(screenId) {
+        try {
+          ["desktopScreen", "authScreen", "portalScreen"].forEach((id) => {
+            const el = document.getElementById(id);
+            if (el) {
+              if (id === screenId) el.classList.add("active");
+              else el.classList.remove("active");
+            }
+          });
+          window.scrollTo(0, 0);
+        } catch (err) {
+          console.error("화면 전환 오류:", err);
+        }
+      }
+
+      window.selectIcon = function (iconId) {
+        document.querySelectorAll(".desk-icon").forEach((el) => el.classList.remove("selected"));
+        const target = document.getElementById(iconId);
+        if (target) target.classList.add("selected");
+        if (iconId === "iconOfficialSite") {
+          openAuthScreen();
+        }
+      };
+
+      window.openAuthScreen = function () {
+        showScreen("authScreen");
+        runAutoAuth();
+      };
+
+      let autoAuthTimers = [];
+      function clearAutoAuthTimers() {
+        autoAuthTimers.forEach((t) => clearTimeout(t));
+        autoAuthTimers = [];
+      }
+
+      function typeText(el, text, startDelay, speed) {
+        el.value = "";
+        for (let i = 0; i < text.length; i++) {
+          const timer = setTimeout(() => {
+            el.value += text[i];
+          }, startDelay + i * speed);
+          autoAuthTimers.push(timer);
+        }
+        return startDelay + text.length * speed;
+      }
+
+      function runAutoAuth() {
+        clearAutoAuthTimers();
+        const idEl = document.getElementById("authId");
+        const nameEl = document.getElementById("authName");
+        const deptEl = document.getElementById("authDept");
+        const statusEl = document.getElementById("authStatusMsg");
+        if (!idEl || !nameEl || !deptEl) return;
+
+        if (statusEl) {
+          statusEl.innerHTML = "<strong>1987학년도 1학기</strong> 한국고등학교 교내 포털 신원 정보를 자동으로 입력하는 중입니다...";
+        }
+
+        let t = 250;
+        t = typeText(idEl, "87-10100", t, 75) + 200;
+        t = typeText(nameEl, "전학생", t, 110) + 200;
+        t = typeText(deptEl, "1학년 1반", t, 90) + 450;
+
+        autoAuthTimers.push(
+          setTimeout(() => {
+            if (statusEl) {
+              statusEl.innerHTML = "<strong style='color:#15803d;'>✔ 신원 인증 완료!</strong> 메인 홈페이지로 접속합니다...";
+            }
+          }, t - 350)
+        );
+
+        autoAuthTimers.push(
+          setTimeout(() => {
+            document.getElementById("dispName").textContent = "전학생";
+            document.getElementById("dispId").textContent = "87-10100";
+            document.getElementById("dispDept").textContent = "재학생 · 1학년 1반";
+            showScreen("portalScreen");
+          }, t + 350)
+        );
+      }
+
+      window.backToDesktop = function () {
+        clearAutoAuthTimers();
+        const win = document.getElementById("portalWindow");
+        if (win) win.classList.remove("maximized");
+        showScreen("desktopScreen");
+      };
+
+      /* 메인홈 윈도우 창 제어 (최소화 / 최대화 / 닫기) */
+      window.minimizePortalWindow = function () {
+        const win = document.getElementById("portalWindow");
+        if (win) win.classList.remove("maximized");
+        showScreen("desktopScreen");
+      };
+
+      window.toggleMaximizePortalWindow = function () {
+        const win = document.getElementById("portalWindow");
+        const maxBtn = document.getElementById("portalMaxBtn");
+        if (!win) return;
+        const isMax = win.classList.toggle("maximized");
+        if (maxBtn) {
+          maxBtn.title = isMax ? "이전 크기로 복원" : "최대화";
+          maxBtn.textContent = isMax ? "❐" : "□";
+        }
+      };
+
+      window.closePortalWindow = function () {
+        clearAutoAuthTimers();
+        const win = document.getElementById("portalWindow");
+        const maxBtn = document.getElementById("portalMaxBtn");
+        if (win) win.classList.remove("maximized");
+        if (maxBtn) {
+          maxBtn.title = "최대화";
+          maxBtn.textContent = "□";
+        }
+        showScreen("desktopScreen");
+      };
+
+      window.runAutoClickSequence = function () {
+        try {
+          const cursor = document.getElementById("simCursor");
+          const icon = document.getElementById("iconOfficialSite");
+          if (!cursor || !icon) {
+            openAuthScreen();
+            return;
+          }
+          const rect = icon.getBoundingClientRect();
+          cursor.style.display = "block";
+          cursor.style.left = "40px";
+          cursor.style.top = "40px";
+
+          setTimeout(() => {
+            cursor.style.left = Math.round(rect.left + rect.width * 0.5) + "px";
+            cursor.style.top = Math.round(rect.top + rect.height * 0.5) + "px";
+            icon.classList.add("selected");
+          }, 80);
+
+          setTimeout(() => {
+            cursor.style.display = "none";
+            openAuthScreen();
+          }, 820);
+        } catch (err) {
+          openAuthScreen();
+        }
+      };
+
+      window.applyPreset = function (id, name, dept, role) {
+        document.getElementById("authId").value = id;
+        document.getElementById("authName").value = name;
+        document.getElementById("authDept").value = dept;
+        document.getElementById("authRole").value = role;
+        const errBox = document.getElementById("authError");
+        if (errBox) errBox.style.display = "none";
+      };
+
+      window.handleAuthSubmit = function (event) {
+        event.preventDefault();
+        clearAutoAuthTimers();
+        const idVal = (document.getElementById("authId").value || "87-10100").trim();
+        const nameVal = (document.getElementById("authName").value || "전학생").trim();
+        const deptVal = (document.getElementById("authDept").value || "1학년 1반").trim();
+
+        document.getElementById("dispName").textContent = nameVal;
+        document.getElementById("dispId").textContent = idVal;
+        document.getElementById("dispDept").textContent = "재학생 · " + deptVal;
+
+        showScreen("portalScreen");
+      };
+
+      window.switchTab = function (tabId, btnEl) {
+        ["homeTab", "rosterTab", "rulesTab", "anonTab", "facilityTab"].forEach((id) => {
+          const panel = document.getElementById(id);
+          if (panel) {
+            if (id === tabId) panel.classList.remove("hidden-tab");
+            else panel.classList.add("hidden-tab");
+          }
+        });
+        document.querySelectorAll(".nav-tab-btn").forEach((b) => b.classList.remove("active"));
+        if (btnEl) btnEl.classList.add("active");
+      };
+    })();
+  </script>
+</body>
+</html>
