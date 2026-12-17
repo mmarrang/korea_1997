@@ -1090,13 +1090,12 @@
         }
       };
 
-      // 접속 즉시 자동 재생 시도 및 바탕화면 한국고 아이콘 자동 클릭 시퀀스 실행
+      // 접속 즉시 OST 자동 재생 시도 및 바탕화면 한국고등학교 아이콘 자동 클릭 시퀀스 실행
       window.addEventListener("load", function () {
         tryPlayOst();
         setTimeout(function () {
-          const desktopEl = document.getElementById("desktopScreen");
-          if (desktopEl && desktopEl.classList.contains("active")) {
-            runAutoClickSequence();
+          if (typeof window.runAutoClickSequence === "function") {
+            window.runAutoClickSequence();
           }
         }, 700);
       });
