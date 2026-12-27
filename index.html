@@ -1274,7 +1274,7 @@
 
           const img = document.createElement("img");
           img.alt = m.name + " 사진";
-          img.src = m.photo || buildFallbackPortrait(m);
+          img.src = m.photo ? m.photo.replace("images/", "") : buildFallbackPortrait(m);
           img.onerror = function () {
             this.onerror = null;
             this.src = buildFallbackPortrait(m);
